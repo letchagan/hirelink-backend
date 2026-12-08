@@ -222,10 +222,10 @@ async function connectAndBootstrap() {
   const usersCount = await get(`SELECT COUNT(*) as cnt FROM users`);
   if (usersCount.cnt === 0) {
     console.log('Seeding initial system users...');
-    // Seed HR Admin with password
-    await run(
+    // Seed HR Admin with password (only when SEED_ADMIN_PASSWORD is set; never hardcode it)
+    if (process.env.SEED_ADMIN_PASSWORD) await run(
       `INSERT INTO users (email, name, password, role) VALUES (?, ?, ?, ?)`,
-      ['hr@hirescheduler.com', 'HR Administrator', 'hr123', 'admin']
+      ['hr@hirescheduler.com', 'HR Administrator', process.env.SEED_ADMIN_PASSWORD, 'admin']
     );
 
     // Seed some Interviewers matching your requested report details
@@ -247,10 +247,10 @@ async function connectAndBootstrap() {
 
   // Always ensure Admin Kaviarasu exists
   const existingKavi = await get(`SELECT * FROM users WHERE email = ?`, ['kaviyarsu@hirescheduler.com']);
-  if (!existingKavi) {
+  if (!existingKavi && process.env.SEED_ADMIN2_PASSWORD) {
     await run(
       `INSERT INTO users (email, name, password, role) VALUES (?, ?, ?, ?)`,
-      ['kaviyarsu@hirescheduler.com', 'Kaviarasu', 'Kavi1234#', 'admin']
+      ['kaviyarsu@hirescheduler.com', 'Kaviarasu', process.env.SEED_ADMIN2_PASSWORD, 'admin']
     );
     console.log('Admin Kaviarasu seeded.');
   }
